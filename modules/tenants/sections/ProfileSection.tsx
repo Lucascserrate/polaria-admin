@@ -77,6 +77,22 @@ const ProfileSection: React.FC<Props> = ({ draft, set, error }) => (
 			/>
 		</div>
 
+		{draft.businessType === 'OTHER' && (
+			<Field
+				label="¿Qué tipo de negocio es?"
+				htmlFor="businessTypeOther"
+				hint="Lo que se muestra en lugar de «Otro», en el panel y en la página del negocio."
+			>
+				<Input
+					id="businessTypeOther"
+					maxLength={60}
+					value={draft.businessTypeOther}
+					onChange={(event) => set('businessTypeOther', event.target.value)}
+					placeholder="Cosmetología y fisioterapia"
+				/>
+			</Field>
+		)}
+
 		{error && <p className="text-sm text-destructive">{error}</p>}
 	</div>
 );

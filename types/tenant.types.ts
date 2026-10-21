@@ -18,6 +18,8 @@ export interface Tenant {
 	id: string;
 	name: string;
 	businessType?: string;
+	/** El rubro en palabras del negocio cuando `businessType` es `OTHER`. */
+	businessTypeOther?: string | null;
 	/**
 	 * Dirección en texto, la que se lee en la página pública. No reemplaza a las
 	 * coordenadas: una se lee, la otra se abre en un mapa.
@@ -45,6 +47,8 @@ export interface Tenant {
 	googleId?: string;
 	status?: TenantStatus;
 	aiEnabled: boolean;
+	/** Si la recepcionista con IA contesta el texto libre. Nace apagada. */
+	receptionistEnabled?: boolean;
 	googleRefreshToken?: string;
 	googleAccessToken?: string;
 	calendarId?: string;
@@ -82,12 +86,14 @@ export interface CreateTenantDto {
 export interface UpdateTenantDto {
 	name?: string;
 	businessType?: string | null;
+	businessTypeOther?: string | null;
 	address?: string | null;
 	latitude?: number | null;
 	longitude?: number | null;
 	email?: string | null;
 	timezone?: string;
 	aiEnabled?: boolean;
+	receptionistEnabled?: boolean;
 }
 
 /**

@@ -37,6 +37,7 @@ export default function TenantManagementPage() {
 	const [createError, setCreateError] = useState<string | null>(null);
 	const [deleting, setDeleting] = useState<Tenant | null>(null);
 	const [deletePending, setDeletePending] = useState(false);
+	const [deleteError, setDeleteError] = useState<string | null>(null);
 
 	useEffect(() => {
 		tenantsService
@@ -85,13 +86,16 @@ export default function TenantManagementPage() {
 
 	const handleDelete = async (tenant: Tenant) => {
 		setDeletePending(true);
+		setDeleteError(null);
 
 		try {
 			await tenantsService.delete(tenant.id);
 			setTenants((current) => current.filter((item) => item.id !== tenant.id));
 			setDeleting(null);
 		} catch (error) {
-			console.error('Error deleting tenant:', error);
+			// En el diálogo, que sigue abierto: antes sólo iba a la consola y
+			// apretar "Eliminar" parecía no hacer nada.
+			setDeleteError(messageOf(error, 'No se pudo eliminar el negocio.'));
 		} finally {
 			setDeletePending(false);
 		}
@@ -165,8 +169,12 @@ export default function TenantManagementPage() {
 			<DeleteTenantDialog
 				tenant={deleting}
 				pending={deletePending}
+				error={deleteError}
 				onOpenChange={(open) => {
-					if (!open) setDeleting(null);
+					if (!open) {
+						setDeleting(null);
+						setDeleteError(null);
+					}
 				}}
 				onConfirm={(tenant) => void handleDelete(tenant)}
 			/>
@@ -185,9 +193,10 @@ export default function TenantManagementPage() {
 const DeleteTenantDialog: React.FC<{
 	tenant: Tenant | null;
 	pending?: boolean;
+	error?: string | null;
 	onOpenChange: (open: boolean) => void;
 	onConfirm: (tenant: Tenant) => void;
-}> = ({ tenant, pending = false, onOpenChange, onConfirm }) => {
+}> = ({ tenant, pending = false, error, onOpenChange, onConfirm }) => {
 	if (!tenant) return null;
 
 	return (
@@ -203,6 +212,11 @@ const DeleteTenantDialog: React.FC<{
 						</strong>
 					</AlertDialogDescription>
 				</AlertDialogHeader>
+				{error && (
+					<p className="rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-2 text-sm text-destructive">
+						{error}
+					</p>
+				)}
 				<AlertDialogFooter>
 					<AlertDialogCancel>Cancelar</AlertDialogCancel>
 					<AlertDialogAction

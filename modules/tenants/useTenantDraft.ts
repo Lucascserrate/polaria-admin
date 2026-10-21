@@ -19,12 +19,15 @@ import type {
 export interface TenantDraft {
 	name: string;
 	businessType: string;
+	/** Sólo cuenta con el rubro en `OTHER`. */
+	businessTypeOther: string;
 	email: string;
 	timezone: string;
 	address: string;
 	/** `null` mientras el negocio no tenga coordenadas cargadas. */
 	location: TenantLocation | null;
 	aiEnabled: boolean;
+	receptionistEnabled: boolean;
 }
 
 export type SectionKey =
@@ -53,11 +56,13 @@ const locationOf = (tenant: Tenant): TenantLocation | null =>
 const draftFrom = (tenant: Tenant): TenantDraft => ({
 	name: tenant.name ?? '',
 	businessType: tenant.businessType ?? '',
+	businessTypeOther: tenant.businessTypeOther ?? '',
 	email: tenant.email ?? '',
 	timezone: tenant.timezone ?? '',
 	address: tenant.address ?? '',
 	location: locationOf(tenant),
 	aiEnabled: tenant.aiEnabled ?? true,
+	receptionistEnabled: tenant.receptionistEnabled ?? false,
 });
 
 export const useTenantDraft = (tenant: Tenant) => {
@@ -117,12 +122,18 @@ export const useTenantDraft = (tenant: Tenant) => {
 	const toPayload = (): UpdateTenantDto => ({
 		name: draft.name.trim(),
 		businessType: draft.businessType.trim() || null,
+		// Con otro rubro el texto no significa nada: se borra.
+		businessTypeOther:
+			draft.businessType === 'OTHER'
+				? draft.businessTypeOther.trim() || null
+				: null,
 		email: draft.email.trim() || null,
 		timezone: draft.timezone.trim(),
 		address: draft.address.trim() || null,
 		latitude: draft.location?.latitude ?? null,
 		longitude: draft.location?.longitude ?? null,
 		aiEnabled: draft.aiEnabled,
+		receptionistEnabled: draft.receptionistEnabled,
 	});
 
 	return { draft, set, issues, canSave, toPayload };

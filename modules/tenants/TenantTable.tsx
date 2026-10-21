@@ -165,7 +165,10 @@ export function TenantTable({
 											</span>
 										</TableCell>
 										<TableCell>
-											{businessTypeLabel(tenant.businessType) ?? 'Sin definir'}
+											{businessTypeLabel(
+												tenant.businessType,
+												tenant.businessTypeOther,
+											) ?? 'Sin definir'}
 										</TableCell>
 										<TableCell>{tenant.email || 'Sin correo'}</TableCell>
 										<TableCell>
@@ -211,7 +214,10 @@ export function TenantTable({
 											{tenant.name}
 										</span>
 										<span className="block text-sm text-muted-foreground">
-											{businessTypeLabel(tenant.businessType) ?? 'Sin definir'}
+											{businessTypeLabel(
+												tenant.businessType,
+												tenant.businessTypeOther,
+											) ?? 'Sin definir'}
 										</span>
 									</span>
 									<Badge

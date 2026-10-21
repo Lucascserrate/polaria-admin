@@ -111,7 +111,10 @@ const TenantEditor: React.FC<Props> = ({
 		if (key === 'whatsapp') return tenant.whatsappPhoneId ? 'Conectado' : null;
 		if (key === 'subscription')
 			return subscriptionBadge(subscription.subscription);
-		if (key === 'system') return draft.aiEnabled ? null : 'IA apagada';
+		if (key === 'system') {
+			if (!draft.aiEnabled) return 'IA apagada';
+			return draft.receptionistEnabled ? 'Recepcionista' : null;
+		}
 		return null;
 	};
 

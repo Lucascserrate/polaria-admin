@@ -31,9 +31,15 @@ export const BUSINESS_TYPE_OPTIONS = [
  *
  * Un código desconocido se muestra tal cual, sin romper: puede venir de una
  * ficha vieja, de cuando esto era un campo de texto libre.
+ *
+ * Con `OTHER` se muestra lo que escribió el negocio, si lo escribió.
  */
-export const businessTypeLabel = (value?: string | null): string | null => {
+export const businessTypeLabel = (
+	value?: string | null,
+	other?: string | null,
+): string | null => {
 	if (!value) return null;
+	if (value === 'OTHER' && other?.trim()) return other.trim();
 
 	return (
 		BUSINESS_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
