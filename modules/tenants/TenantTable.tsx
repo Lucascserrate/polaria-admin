@@ -32,7 +32,8 @@ interface TenantTableProps {
 	tenants: TenantListItem[];
 	onOpen: (tenant: Tenant) => void;
 	onEnter: (tenant: Tenant) => void;
-	onDelete: (tenant: Tenant) => void;
+	/** Sin él no se ofrece eliminar: es sólo para `SUPER_ADMIN`. */
+	onDelete?: (tenant: Tenant) => void;
 	onAddClick: () => void;
 }
 
@@ -103,12 +104,19 @@ export function TenantTable({
 				Entrar al negocio
 			</ContextMenuItem>
 
-			<ContextMenuSeparator />
+			{onDelete && (
+				<>
+					<ContextMenuSeparator />
 
-			<ContextMenuItem variant="destructive" onSelect={() => onDelete(tenant)}>
-				<Trash2 />
-				Eliminar
-			</ContextMenuItem>
+					<ContextMenuItem
+						variant="destructive"
+						onSelect={() => onDelete(tenant)}
+					>
+						<Trash2 />
+						Eliminar
+					</ContextMenuItem>
+				</>
+			)}
 		</ContextMenuContent>
 	);
 

@@ -35,21 +35,23 @@ const SystemSection: React.FC<Props> = ({ draft, set }) => (
 		</label>
 
 		{/* Depende de la de arriba: con Polaria apagada no contesta nadie. */}
-		<label className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-3">
-			<span>
-				<span className="text-sm font-medium">Recepcionista con IA</span>
-				<span className="mt-1 block text-xs text-muted-foreground">
-					Contesta las preguntas con los datos del negocio —servicios, precios,
-					horarios— y cierra con botones. Apagada, Polaria responde con el menú
-					de siempre.
+		{draft.receptionistAvailable && (
+			<label className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-3">
+				<span>
+					<span className="text-sm font-medium">Recepcionista con IA</span>
+					<span className="mt-1 block text-xs text-muted-foreground">
+						Contesta las preguntas con los datos del negocio —servicios,
+						precios, horarios— y cierra con botones. Apagada, Polaria responde
+						con el menú de siempre.
+					</span>
 				</span>
-			</span>
-			<Switch
-				checked={draft.aiEnabled && draft.receptionistEnabled}
-				disabled={!draft.aiEnabled}
-				onCheckedChange={(next) => set('receptionistEnabled', next)}
-			/>
-		</label>
+				<Switch
+					checked={draft.aiEnabled && draft.receptionistEnabled}
+					disabled={!draft.aiEnabled}
+					onCheckedChange={(next) => set('receptionistEnabled', next)}
+				/>
+			</label>
+		)}
 	</div>
 );
 

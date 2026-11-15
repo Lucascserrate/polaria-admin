@@ -6,18 +6,10 @@ import axios from 'axios';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { useSession } from '@/components/session-context';
 import { panelUrl } from '@/constants/env';
 import { CreateTenantDialog } from '@/modules/tenants/CreateTenantDialog';
+import DeleteTenantDialog from '@/modules/tenants/DeleteTenantDialog';
 import { TenantTable } from '@/modules/tenants/TenantTable';
 import { tenantRoute } from '@/modules/tenants/routes';
 import { tenantsService } from '@/services/tenants.service';
@@ -29,6 +21,8 @@ import type {
 
 export default function TenantManagementPage() {
 	const router = useRouter();
+	// La API también lo rechaza: esto sólo evita ofrecer lo que va a dar 403.
+	const canDelete = useSession().role === 'SUPER_ADMIN';
 	const [tenants, setTenants] = useState<TenantListItem[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadError] = useState<string | null>(null);
@@ -130,7 +124,8 @@ export default function TenantManagementPage() {
 					<div>
 						<CardTitle>Negocios</CardTitle>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Click para abrir la ficha. Click derecho para editar o eliminar.
+							Click para abrir la ficha. Click derecho para editar
+							{canDelete && ' o eliminar'}.
 						</p>
 					</div>
 
@@ -146,7 +141,7 @@ export default function TenantManagementPage() {
 						onAddClick={() => setCreateOpen(true)}
 						onOpen={(tenant) => router.push(tenantRoute(tenant.id))}
 						onEnter={(tenant) => void handleEnter(tenant)}
-						onDelete={setDeleting}
+						onDelete={canDelete ? setDeleting : undefined}
 					/>
 				</CardContent>
 			</Card>
@@ -181,61 +176,6 @@ export default function TenantManagementPage() {
 		</div>
 	);
 }
-
-/**
- * Confirmación de baja.
- *
- * Reemplaza al `window.confirm` que había: con las acciones en el menú del click
- * derecho, un diálogo nativo del navegador aparece desanclado del gesto y sin
- * decir qué se lleva puesto. Y acá se lleva puesto todo: la fila se borra de
- * verdad, con sus citas, clientes y conversaciones colgando.
- */
-const DeleteTenantDialog: React.FC<{
-	tenant: Tenant | null;
-	pending?: boolean;
-	error?: string | null;
-	onOpenChange: (open: boolean) => void;
-	onConfirm: (tenant: Tenant) => void;
-}> = ({ tenant, pending = false, error, onOpenChange, onConfirm }) => {
-	if (!tenant) return null;
-
-	return (
-		<AlertDialog open onOpenChange={onOpenChange}>
-			<AlertDialogContent>
-				<AlertDialogHeader>
-					<AlertDialogTitle>¿Eliminar {tenant.name}?</AlertDialogTitle>
-					<AlertDialogDescription>
-						Se borra el negocio entero: su equipo, sus clientes, sus citas y sus
-						conversaciones.{' '}
-						<strong className="text-foreground">
-							Esta acción no se puede deshacer.
-						</strong>
-					</AlertDialogDescription>
-				</AlertDialogHeader>
-				{error && (
-					<p className="rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-2 text-sm text-destructive">
-						{error}
-					</p>
-				)}
-				<AlertDialogFooter>
-					<AlertDialogCancel>Cancelar</AlertDialogCancel>
-					<AlertDialogAction
-						disabled={pending}
-						className="bg-destructive hover:bg-destructive/90"
-						onClick={(event) => {
-							// El diálogo se cierra solo al confirmar; acá se espera a que la
-							// baja termine para poder mostrar el error si falla.
-							event.preventDefault();
-							onConfirm(tenant);
-						}}
-					>
-						Eliminar
-					</AlertDialogAction>
-				</AlertDialogFooter>
-			</AlertDialogContent>
-		</AlertDialog>
-	);
-};
 
 const messageOf = (cause: unknown, fallback: string) =>
 	axios.isAxiosError(cause) && typeof cause.response?.data?.message === 'string'

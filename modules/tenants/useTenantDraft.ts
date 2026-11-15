@@ -28,6 +28,11 @@ export interface TenantDraft {
 	location: TenantLocation | null;
 	aiEnabled: boolean;
 	receptionistEnabled: boolean;
+	/**
+	 * Si el servidor ya conoce la recepcionista. Uno que no la conoce rechaza con
+	 * 400 cualquier guardado que mande `receptionistEnabled`.
+	 */
+	receptionistAvailable: boolean;
 }
 
 export type SectionKey =
@@ -63,6 +68,7 @@ const draftFrom = (tenant: Tenant): TenantDraft => ({
 	location: locationOf(tenant),
 	aiEnabled: tenant.aiEnabled ?? true,
 	receptionistEnabled: tenant.receptionistEnabled ?? false,
+	receptionistAvailable: 'receptionistEnabled' in tenant,
 });
 
 export const useTenantDraft = (tenant: Tenant) => {
@@ -133,7 +139,9 @@ export const useTenantDraft = (tenant: Tenant) => {
 		latitude: draft.location?.latitude ?? null,
 		longitude: draft.location?.longitude ?? null,
 		aiEnabled: draft.aiEnabled,
-		receptionistEnabled: draft.receptionistEnabled,
+		...(draft.receptionistAvailable && {
+			receptionistEnabled: draft.receptionistEnabled,
+		}),
 	});
 
 	return { draft, set, issues, canSave, toPayload };
