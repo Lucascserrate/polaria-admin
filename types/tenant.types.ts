@@ -14,6 +14,43 @@ export interface TenantLocation {
 	longitude: number;
 }
 
+/** El perfil del dueño: a quién escribirle. */
+export interface TenantOwner {
+	name: string;
+	/** `+` y dígitos. */
+	phone: string | null;
+}
+
+/** El perfil del dueño como lo devuelve `GET /admin/tenants/:id/owner-profile`. */
+export interface OwnerProfile {
+	staffId: string;
+	firstName: string;
+	lastName: string | null;
+	phone: string | null;
+	providesServices: boolean;
+}
+
+/** Una ficha del equipo que puede pasar a ser la del dueño. */
+export interface OwnerProfileCandidate extends OwnerProfile {
+	jobTitle: string | null;
+	photoUrl: string | null;
+}
+
+export interface OwnerProfileResponse {
+	profile: OwnerProfile | null;
+	complete: boolean;
+	/** Vacío cuando ya hay perfil: elegir ficha es sólo para crearlo. */
+	candidates: OwnerProfileCandidate[];
+}
+
+export interface SaveOwnerProfileDto {
+	firstName: string;
+	lastName?: string;
+	phone: string;
+	providesServices: boolean;
+	claimStaffId?: string;
+}
+
 export interface Tenant {
 	id: string;
 	name: string;
@@ -54,6 +91,11 @@ export interface Tenant {
 	calendarId?: string;
 	createdAt: string;
 	updatedAt: string;
+	/**
+	 * Lo traen el listado y la ficha; `null` si el dueño todavía no completó su
+	 * perfil. El alta y la edición devuelven el negocio sin él.
+	 */
+	owner?: TenantOwner | null;
 }
 
 /**

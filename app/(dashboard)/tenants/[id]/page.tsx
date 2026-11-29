@@ -95,7 +95,9 @@ const TenantPage = () => {
 		setError(null);
 
 		try {
-			setTenant(await tenantsService.setDisabled(id, disabled));
+			const updated = await tenantsService.setDisabled(id, disabled);
+			// La respuesta trae el negocio sin el dueño: se conserva el que ya había.
+			setTenant((previous) => ({ ...updated, owner: previous?.owner }));
 		} catch (cause) {
 			setError(
 				axios.isAxiosError(cause) &&

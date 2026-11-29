@@ -21,6 +21,8 @@ import {
 import { formatDay } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { businessTypeLabel } from './business-types';
+import OwnerContact from './OwnerContact';
+import { tenantDisplayName } from './tenant-name';
 import type {
 	Tenant,
 	TenantListItem,
@@ -141,6 +143,7 @@ export function TenantTable({
 					<TableHeader>
 						<TableRow>
 							<TableHead>Nombre del negocio</TableHead>
+							<TableHead>Dueño</TableHead>
 							<TableHead>Tipo de negocio</TableHead>
 							<TableHead>Correo principal</TableHead>
 							<TableHead>WhatsApp</TableHead>
@@ -156,7 +159,7 @@ export function TenantTable({
 									<TableRow
 										tabIndex={0}
 										role="button"
-										aria-label={`Abrir la ficha de ${tenant.name}`}
+										aria-label={`Abrir la ficha de ${tenantDisplayName(tenant)}`}
 										className="cursor-pointer data-[state=open]:bg-muted/50"
 										onClick={(event) => open(event, tenant)}
 										onKeyDown={(event) => {
@@ -167,10 +170,20 @@ export function TenantTable({
 										}}
 									>
 										<TableCell>
-											<span className="block font-medium">{tenant.name}</span>
+											<span
+												className={cn(
+													'block font-medium',
+													!tenant.name.trim() && 'text-muted-foreground',
+												)}
+											>
+												{tenantDisplayName(tenant)}
+											</span>
 											<span className="block text-xs text-muted-foreground">
 												Alta: {formatDay(tenant.createdAt)}
 											</span>
+										</TableCell>
+										<TableCell className="max-w-48">
+											<OwnerContact owner={tenant.owner} insideClickable />
 										</TableCell>
 										<TableCell>
 											{businessTypeLabel(
@@ -219,7 +232,7 @@ export function TenantTable({
 								<span className="flex items-start justify-between gap-3">
 									<span className="space-y-1">
 										<span className="block font-semibold leading-tight">
-											{tenant.name}
+											{tenantDisplayName(tenant)}
 										</span>
 										<span className="block text-sm text-muted-foreground">
 											{businessTypeLabel(
@@ -238,6 +251,16 @@ export function TenantTable({
 								</span>
 
 								<span className="mt-4 block space-y-2 text-sm">
+									<span className="flex items-center justify-between gap-3">
+										<span className="text-muted-foreground">Dueño</span>
+										<span className="text-right font-medium break-all">
+											{tenant.owner
+												? [tenant.owner.name, tenant.owner.phone]
+														.filter(Boolean)
+														.join(' · ')
+												: 'Sin perfil'}
+										</span>
+									</span>
 									<span className="flex items-center justify-between gap-3">
 										<span className="text-muted-foreground">Correo</span>
 										<span className="text-right font-medium break-all">

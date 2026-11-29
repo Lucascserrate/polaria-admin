@@ -36,7 +36,7 @@ export interface TenantDraft {
 }
 
 export type SectionKey =
-	'profile' | 'location' | 'whatsapp' | 'subscription' | 'system';
+	'profile' | 'owner' | 'location' | 'whatsapp' | 'subscription' | 'system';
 
 export interface DraftIssues {
 	/** Impiden guardar. */

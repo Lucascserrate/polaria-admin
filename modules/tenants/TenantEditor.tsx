@@ -17,6 +17,9 @@ import { TENANTS_BASE_ROUTE } from './routes';
 import { DisableTenantButton, DisabledNotice } from './DisableTenantControl';
 import useTenantDraft, { type SectionKey } from './useTenantDraft';
 import useTenantSubscription from './useTenantSubscription';
+import OwnerContact from './OwnerContact';
+import OwnerSection from './sections/OwnerSection';
+import { tenantDisplayName } from './tenant-name';
 import ProfileSection from './sections/ProfileSection';
 import LocationSection from './sections/LocationSection';
 import WhatsappSection from './sections/WhatsappSection';
@@ -52,6 +55,7 @@ const NAV: NavGroup[] = [
 		label: 'El negocio',
 		items: [
 			{ key: 'profile', label: 'Perfil' },
+			{ key: 'owner', label: 'Dueño' },
 			{ key: 'location', label: 'Ubicación' },
 		],
 	},
@@ -107,6 +111,7 @@ const TenantEditor: React.FC<Props> = ({
 
 	/** Lo que cada sección dice de sí misma en el nav. */
 	const badgeOf = (key: SectionKey): string | null => {
+		if (key === 'owner') return tenant.owner ? null : 'Falta';
 		if (key === 'location') return draft.location ? 'En el mapa' : null;
 		if (key === 'whatsapp') return tenant.whatsappPhoneId ? 'Conectado' : null;
 		if (key === 'subscription')
@@ -134,11 +139,15 @@ const TenantEditor: React.FC<Props> = ({
 					</Button>
 					<div className="min-w-0">
 						<h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">
-							{tenant.name}
+							{tenantDisplayName(tenant)}
 						</h1>
 						<p className="text-sm text-muted-foreground">
 							Cliente desde el {formatDay(tenant.createdAt)}
 						</p>
+					</div>
+					<div className="ml-2 border-l border-border pl-4 text-sm">
+						<span className="block text-xs text-muted-foreground">Dueño</span>
+						<OwnerContact owner={tenant.owner} />
 					</div>
 				</div>
 
@@ -265,6 +274,10 @@ const TenantEditor: React.FC<Props> = ({
 							onExtendTrial={subscription.extendTrial}
 							onPay={subscription.pay}
 						/>
+					)}
+
+					{section === 'owner' && (
+						<OwnerSection tenant={tenant} onSaved={onRefresh} />
 					)}
 
 					{section === 'system' && <SystemSection draft={draft} set={set} />}

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { tenantDisplayName } from './tenant-name';
 import type { Tenant } from '@/types/tenant.types';
 
 interface Props {
@@ -47,7 +48,9 @@ export const DisableTenantButton = ({ tenant, pending, onChange }: Props) => {
 			<AlertDialog open={confirming} onOpenChange={setConfirming}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>¿Deshabilitar {tenant.name}?</AlertDialogTitle>
+						<AlertDialogTitle>
+							¿Deshabilitar {tenantDisplayName(tenant)}?
+						</AlertDialogTitle>
 						<AlertDialogDescription asChild>
 							<div className="space-y-2 text-sm text-muted-foreground">
 								<p>Mientras esté deshabilitado:</p>

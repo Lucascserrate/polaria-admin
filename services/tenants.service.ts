@@ -2,6 +2,8 @@ import { axiosInstance } from '@/lib/axios';
 import type { EmbeddedSignupResult } from '@/modules/tenants/whatsapp/EmbeddedSignupButton';
 import type {
 	CreateTenantDto,
+	OwnerProfileResponse,
+	SaveOwnerProfileDto,
 	SubscriptionSummary,
 	Tenant,
 	TenantListItem,
@@ -127,6 +129,24 @@ class TenantsService {
 	async setDisabled(tenantId: string, disabled: boolean): Promise<Tenant> {
 		const { data } = await axiosInstance.post(
 			`/support/tenants/${tenantId}/${disabled ? 'disable' : 'enable'}`,
+		);
+		return data;
+	}
+
+	async getOwnerProfile(tenantId: string): Promise<OwnerProfileResponse> {
+		const { data } = await axiosInstance.get(
+			`/admin/tenants/${tenantId}/owner-profile`,
+		);
+		return data;
+	}
+
+	async saveOwnerProfile(
+		tenantId: string,
+		payload: SaveOwnerProfileDto,
+	): Promise<OwnerProfileResponse> {
+		const { data } = await axiosInstance.put(
+			`/admin/tenants/${tenantId}/owner-profile`,
+			payload,
 		);
 		return data;
 	}

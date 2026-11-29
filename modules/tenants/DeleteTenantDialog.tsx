@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { tenantConfirmText, tenantDisplayName } from './tenant-name';
 import type { Tenant } from '@/types/tenant.types';
 
 /**
@@ -58,14 +59,17 @@ const ConfirmDelete: React.FC<{
 	onConfirm: (tenant: Tenant) => void;
 }> = ({ tenant, pending, error, onOpenChange, onConfirm }) => {
 	const [typed, setTyped] = useState('');
-	const matches = typed.trim() === tenant.name.trim();
+	const confirmText = tenantConfirmText(tenant);
+	const matches = typed.trim() === confirmText;
 	const canDelete = matches && !pending;
 
 	return (
 		<AlertDialog open onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>¿Eliminar {tenant.name}?</AlertDialogTitle>
+					<AlertDialogTitle>
+						¿Eliminar {tenantDisplayName(tenant)}?
+					</AlertDialogTitle>
 					<AlertDialogDescription>
 						Se borra el negocio entero: su equipo, sus clientes, sus citas y sus
 						conversaciones.{' '}
@@ -78,7 +82,7 @@ const ConfirmDelete: React.FC<{
 				<div className="space-y-2">
 					<Label htmlFor="delete-tenant-confirm" className="block font-normal">
 						Para confirmar, escribí{' '}
-						<span className="font-semibold select-all">{tenant.name}</span>
+						<span className="font-semibold select-all">{confirmText}</span>
 					</Label>
 					<Input
 						id="delete-tenant-confirm"
