@@ -9,7 +9,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { LiquidGlass } from '@/components/ui/liquid-glass';
 import { isNavActive, navItemsFor } from '@/components/nav-items';
 import { cn } from '@/lib/utils';
-import { ADMIN_ROLE_LABELS } from '@/modules/admins/roles';
 import type { Session } from '@/services/session.service';
 
 /** Cuánto hay que haber bajado para que la barra se aparte. */
@@ -17,6 +16,9 @@ const HIDE_AFTER = 64;
 
 /** Ruido de scroll que no cuenta como cambio de dirección (rebote, temblor). */
 const NOISE = 4;
+
+/** Lo que tarda la píldora en volverse la grilla, y al revés. */
+const MORPH = { duration: 0.32, ease: [0.2, 0.9, 0.3, 1] } as const;
 
 /**
  * Si la barra tiene que apartarse porque quien lee va bajando. Vuelve al primer
@@ -44,12 +46,12 @@ const useHiddenByScroll = (): boolean => {
 };
 
 /**
- * La navegación del admin en el teléfono, copiada de la del panel: una píldora
- * flotante sólo con íconos y la selección de vidrio que viaja.
+ * La navegación del admin en el teléfono: una píldora con las tres pantallas
+ * que más se miran y, aparte, el botón de los cuatro cuadritos.
  *
- * Van las tres pantallas que más se miran; la última celda, la de los cuatro
- * cuadritos, abre encima de la barra un menú con lo que no entró y la salida.
- * Un menú y no una pantalla aparte: son dos o tres cosas, entran de sobra.
+ * El botón no abre nada encima: agranda la misma píldora, que se vuelve una
+ * grilla con todas las pantallas y la salida, y él pasa a ser la ✕ que la
+ * vuelve a achicar.
  */
 const BottomNav = ({
 	session,
@@ -62,51 +64,49 @@ const BottomNav = ({
 }) => {
 	const pathname = usePathname();
 	const scrolledAway = useHiddenByScroll();
-	const [menuOpen, setMenuOpen] = useState(false);
+	const [expanded, setExpanded] = useState(false);
 
 	const items = navItemsFor(session.role);
 	const inBar = items.filter((item) => item.inBottomBar);
-	const rest = items.filter((item) => !item.inBottomBar);
-
-	const restActive = rest.some((item) => isNavActive(pathname, item.href));
+	const restActive = items.some(
+		(item) => !item.inBottomBar && isNavActive(pathname, item.href),
+	);
 	const activeIndex = inBar.findIndex((item) =>
 		isNavActive(pathname, item.href),
 	);
 
 	/*
 	 * La selección se mueve apenas se toca, sin esperar a que cargue la pantalla
-	 * nueva. Cuando la ruta cambia, vuelve a mandar la ruta, y el menú se cierra.
+	 * nueva. Cuando la ruta cambia, vuelve a mandar la ruta, y la grilla se cierra.
 	 */
 	const [tapped, setTapped] = useState<number | null>(null);
 	const [seenPath, setSeenPath] = useState(pathname);
 	if (seenPath !== pathname) {
 		setSeenPath(pathname);
 		setTapped(null);
-		setMenuOpen(false);
+		setExpanded(false);
 	}
-	const cellCount = inBar.length + 1;
-	const selected =
-		tapped ?? (activeIndex >= 0 ? activeIndex : restActive ? inBar.length : -1);
+	const selected = tapped ?? activeIndex;
 
 	useEffect(() => {
-		if (!menuOpen) return;
+		if (!expanded) return;
 		const onKey = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') setMenuOpen(false);
+			if (event.key === 'Escape') setExpanded(false);
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
-	}, [menuOpen]);
+	}, [expanded]);
 
-	const hidden = scrolledAway && !menuOpen;
+	const hidden = scrolledAway && !expanded;
 
 	return (
 		<>
-			{/* Tocar afuera cierra el menú, sin oscurecer la pantalla. */}
-			{menuOpen && (
+			{/* Tocar afuera achica la grilla, sin oscurecer la pantalla. */}
+			{expanded && (
 				<div
 					aria-hidden
 					className="fixed inset-0 z-40 lg:hidden"
-					onClick={() => setMenuOpen(false)}
+					onClick={() => setExpanded(false)}
 				/>
 			)}
 
@@ -117,82 +117,90 @@ const BottomNav = ({
 					hidden && 'translate-y-[calc(100%+1rem)] focus-within:translate-y-0',
 				)}
 			>
-				<div className="relative mx-auto max-w-md">
-					<AnimatePresence>
-						{menuOpen && (
-							<MoreMenu
-								session={session}
-								items={rest.map((item) => ({
-									...item,
-									active: isNavActive(pathname, item.href),
-								}))}
-								leaving={leaving}
-								onLogout={onLogout}
-							/>
-						)}
-					</AnimatePresence>
-
-					<div className="pointer-events-auto flex h-14 items-center rounded-full border border-border bg-background px-1.5 shadow-lg shadow-black/5">
-						<div
-							className="relative grid h-11 flex-1"
-							style={{
-								gridTemplateColumns: `repeat(${cellCount}, minmax(0, 1fr))`,
-							}}
-						>
-							<SelectionPill count={cellCount} index={selected} />
-
-							{inBar.map(({ href, label, icon: Icon }, index) => (
-								<Link
-									key={href}
-									href={href}
-									aria-label={label}
-									aria-current={index === activeIndex ? 'page' : undefined}
-									onClick={() => {
-										setTapped(index);
-										setMenuOpen(false);
-									}}
-									className={cn(
-										'relative flex items-center justify-center transition-colors',
-										index === selected
-											? 'text-foreground'
-											: 'text-muted-foreground',
-									)}
-								>
-									<Icon className="size-[22px]" />
-								</Link>
-							))}
-
-							<button
-								type="button"
-								aria-label={menuOpen ? 'Cerrar menú' : 'Más opciones'}
-								aria-expanded={menuOpen}
-								onClick={() => setMenuOpen((open) => !open)}
-								className={cn(
-									'relative flex items-center justify-center transition-colors',
-									menuOpen || selected === inBar.length
-										? 'text-foreground'
-										: 'text-muted-foreground',
-								)}
-							>
-								<AnimatePresence initial={false} mode="popLayout">
-									<motion.span
-										key={menuOpen ? 'close' : 'open'}
-										className="flex"
-										initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-										animate={{ opacity: 1, rotate: 0, scale: 1 }}
-										exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-										transition={{ duration: 0.18 }}
+				<div className="pointer-events-auto mx-auto flex max-w-md items-end gap-2">
+					<motion.div
+						initial={false}
+						animate={{ height: expanded ? 'auto' : 56 }}
+						transition={MORPH}
+						// 28 es la mitad del alto cerrada: píldora cerrada, esquinas suaves abierta.
+						className="relative flex-1 overflow-hidden rounded-[28px] border border-border bg-background shadow-lg shadow-black/5"
+					>
+						<AnimatePresence initial={false} mode="popLayout">
+							{expanded ? (
+								<Grid
+									key="grid"
+									items={items.map((item) => ({
+										...item,
+										active: isNavActive(pathname, item.href),
+									}))}
+									leaving={leaving}
+									onLogout={onLogout}
+								/>
+							) : (
+								<Morph key="bar" className="flex h-14 items-center px-1.5">
+									<div
+										className="relative grid h-11 flex-1"
+										style={{
+											gridTemplateColumns: `repeat(${inBar.length}, minmax(0, 1fr))`,
+										}}
 									>
-										{menuOpen ? (
-											<X className="size-[22px]" />
-										) : (
-											<LayoutGrid className="size-[22px]" />
-										)}
-									</motion.span>
-								</AnimatePresence>
-							</button>
-						</div>
-					</div>
+										<SelectionPill count={inBar.length} index={selected} />
+
+										{inBar.map(({ href, label, icon: Icon }, index) => (
+											<Link
+												key={href}
+												href={href}
+												aria-label={label}
+												aria-current={
+													index === activeIndex ? 'page' : undefined
+												}
+												onClick={() => setTapped(index)}
+												className={cn(
+													'relative flex items-center justify-center transition-colors',
+													index === selected
+														? 'text-foreground'
+														: 'text-muted-foreground',
+												)}
+											>
+												<Icon className="size-[22px]" />
+											</Link>
+										))}
+									</div>
+								</Morph>
+							)}
+						</AnimatePresence>
+					</motion.div>
+
+					<button
+						type="button"
+						aria-label={expanded ? 'Cerrar' : 'Todas las opciones'}
+						aria-expanded={expanded}
+						onClick={() => setExpanded((open) => !open)}
+						className={cn(
+							'flex size-14 shrink-0 items-center justify-center rounded-full border border-border bg-background shadow-lg shadow-black/5 transition-transform active:scale-95',
+							// En Usuarios o Administradores la píldora no tiene qué encender.
+							expanded || restActive
+								? 'text-foreground'
+								: 'text-muted-foreground',
+						)}
+					>
+						<AnimatePresence initial={false} mode="popLayout">
+							<motion.span
+								key={expanded ? 'close' : 'open'}
+								className="flex"
+								initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+								animate={{ opacity: 1, rotate: 0, scale: 1 }}
+								exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+								transition={{ duration: 0.2 }}
+							>
+								{expanded ? (
+									<X className="size-[22px]" />
+								) : (
+									<LayoutGrid className="size-[22px]" />
+								)}
+							</motion.span>
+						</AnimatePresence>
+					</button>
 				</div>
 			</nav>
 		</>
@@ -200,91 +208,96 @@ const BottomNav = ({
 };
 
 /**
- * El menú de los cuatro cuadritos: un panel esmerilado que entra desenfocado
- * desde la esquina de la celda, con un mosaico por destino, como el video de
- * referencia.
+ * Lo de adentro de la píldora entra y sale desenfocado mientras ella cambia de
+ * tamaño, como en el video de referencia.
  */
-const MoreMenu = ({
-	session,
+const Morph = ({
+	className,
+	children,
+	ref,
+}: {
+	className?: string;
+	children: React.ReactNode;
+	ref?: React.Ref<HTMLDivElement>;
+}) => {
+	const reduceMotion = useReducedMotion();
+	const away = reduceMotion
+		? { opacity: 0 }
+		: { opacity: 0, filter: 'blur(8px)', scale: 0.96 };
+
+	return (
+		<motion.div
+			ref={ref}
+			initial={away}
+			animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
+			exit={away}
+			transition={MORPH}
+			style={{ transformOrigin: 'bottom center' }}
+			className={className}
+		>
+			{children}
+		</motion.div>
+	);
+};
+
+/** La píldora agrandada: un mosaico por pantalla, y la salida al final. */
+const Grid = ({
 	items,
 	leaving,
 	onLogout,
+	ref,
 }: {
-	session: Session;
 	items: Array<{
 		href: string;
 		label: string;
+		short?: string;
 		icon: React.ComponentType<{ className?: string }>;
 		active: boolean;
 	}>;
 	leaving: boolean;
 	onLogout: () => void;
-}) => {
-	const reduceMotion = useReducedMotion();
-	const hiddenState = reduceMotion
-		? { opacity: 0 }
-		: { opacity: 0, scale: 0.9, y: 16, filter: 'blur(10px)' };
-
-	return (
-		<motion.div
-			role="menu"
-			initial={hiddenState}
-			animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-			exit={hiddenState}
-			transition={{ duration: 0.22, ease: [0.2, 0.9, 0.3, 1] }}
-			style={{ transformOrigin: 'bottom right' }}
-			className="pointer-events-auto absolute right-0 bottom-full mb-3 w-full rounded-3xl border border-border bg-background/85 p-3 shadow-xl shadow-black/10 backdrop-blur-xl"
-		>
-			<div className="grid grid-cols-3 gap-2">
-				{items.map(({ href, label, icon: Icon, active }) => (
-					<Link
-						key={href}
-						href={href}
-						role="menuitem"
-						aria-current={active ? 'page' : undefined}
-						className="flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center transition-colors active:bg-muted"
-					>
-						<span
-							className={cn(
-								'flex size-11 items-center justify-center rounded-2xl',
-								active ? 'bg-foreground text-background' : 'bg-soft',
-							)}
-						>
-							<Icon className="size-5" />
-						</span>
-						<span className="text-[11px] leading-tight font-medium">
-							{label}
-						</span>
-					</Link>
-				))}
-
-				<button
-					type="button"
-					role="menuitem"
-					disabled={leaving}
-					onClick={onLogout}
-					className="flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center transition-colors active:bg-muted disabled:opacity-60"
+	ref?: React.Ref<HTMLDivElement>;
+}) => (
+	<Morph ref={ref} className="grid grid-cols-4 gap-1 p-3">
+		{items.map(({ href, label, short, icon: Icon, active }) => (
+			<Link
+				key={href}
+				href={href}
+				aria-label={label}
+				aria-current={active ? 'page' : undefined}
+				className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-2 text-center transition-colors active:bg-muted"
+			>
+				<span
+					className={cn(
+						'flex size-12 items-center justify-center rounded-2xl',
+						active ? 'bg-foreground text-background' : 'bg-muted',
+					)}
 				>
-					<span className="flex size-11 items-center justify-center rounded-2xl bg-soft text-destructive">
-						{leaving ? (
-							<Spinner className="size-4" />
-						) : (
-							<LogOut className="size-5" />
-						)}
-					</span>
-					<span className="text-[11px] leading-tight font-medium">Salir</span>
-				</button>
-			</div>
+					<Icon className="size-5" />
+				</span>
+				<span className="w-full truncate text-[11px] leading-tight font-medium">
+					{short ?? label}
+				</span>
+			</Link>
+		))}
 
-			<div className="mt-2 border-t border-border px-1 pt-2.5 pb-0.5">
-				<p className="truncate text-xs">{session.email}</p>
-				<p className="text-xs text-muted-foreground">
-					{ADMIN_ROLE_LABELS[session.role] ?? session.role}
-				</p>
-			</div>
-		</motion.div>
-	);
-};
+		<button
+			type="button"
+			disabled={leaving}
+			onClick={onLogout}
+			className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-2 text-center transition-colors active:bg-muted disabled:opacity-60"
+		>
+			<span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-destructive">
+				{leaving ? (
+					<Spinner className="size-4" />
+				) : (
+					<LogOut className="size-5" />
+				)}
+			</span>
+			<span className="text-[11px] leading-tight font-medium">Salir</span>
+		</button>
+	</Morph>
+);
 
 /** Lo que dura el viaje de la selección de una celda a otra. */
 const TRAVEL_SECONDS = 0.42;

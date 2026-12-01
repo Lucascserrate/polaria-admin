@@ -16,6 +16,8 @@ export interface NavItem {
 	icon: LucideIcon;
 	/** Esconde la entrada; la que manda es la API, que responde 403. */
 	roles?: AdminRole[];
+	/** El nombre en el mosaico de la grilla del teléfono, si el largo no entra. */
+	short?: string;
 	/** Va en la barra de abajo del teléfono; el resto, en su menú. */
 	inBottomBar?: boolean;
 }
@@ -44,6 +46,7 @@ export const NAV: NavItem[] = [
 	{
 		href: ADMINS_ROUTE,
 		label: 'Administradores',
+		short: 'Admins',
 		icon: ShieldCheck,
 		roles: ['SUPER_ADMIN'],
 	},
