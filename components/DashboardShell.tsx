@@ -101,8 +101,9 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 
 	return (
 		<div className="flex min-h-full flex-col lg:flex-row">
-			<aside className="flex shrink-0 flex-col lg:w-60 lg:border-r lg:border-border">
-				<div className="flex items-center justify-between gap-4 px-4 pt-4 lg:px-3 lg:pt-5">
+			{/* Sólo escritorio: en el teléfono navega la barra de abajo, sin franja arriba. */}
+			<aside className="hidden w-60 shrink-0 flex-col border-r border-border lg:flex">
+				<div className="flex items-center justify-between gap-4 px-3 pt-5">
 					<Link href="/" className="flex items-center gap-2 px-2">
 						<Logo className="text-[15px]" />
 						<span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -111,7 +112,7 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 					</Link>
 				</div>
 
-				<nav className="mt-6 hidden flex-col gap-1 px-3 pb-5 lg:flex">
+				<nav className="mt-6 flex flex-col gap-1 px-3 pb-5">
 					{navItemsFor(session.role).map(({ href, label, icon: Icon }) => {
 						const active = isNavActive(pathname, href);
 
@@ -134,7 +135,7 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 					})}
 				</nav>
 
-				<div className="hidden items-center gap-2 px-5 pb-5 lg:mt-auto lg:flex">
+				<div className="mt-auto flex items-center gap-2 px-5 pb-5">
 					<div className="min-w-0 flex-1">
 						<p className="truncate text-xs">{session.email}</p>
 						<p className="text-xs text-muted-foreground">

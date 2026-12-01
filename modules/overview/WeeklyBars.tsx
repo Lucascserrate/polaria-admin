@@ -39,7 +39,7 @@ const WeeklyBars = ({ title, series }: Props) => {
 	const last = series.at(-1);
 
 	return (
-		<figure className="rounded-xl border border-border bg-card p-4">
+		<figure className="rounded-2xl bg-soft p-4 dark:bg-card">
 			<figcaption className="flex items-baseline justify-between gap-2">
 				<span className="text-sm font-medium">{title}</span>
 				<span className="text-xs text-muted-foreground tabular-nums">

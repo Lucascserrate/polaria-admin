@@ -8,7 +8,7 @@ interface Props {
 const numberFormat = new Intl.NumberFormat('es');
 
 const StatTile = ({ label, value, detail }: Props) => (
-	<div className="rounded-xl border border-border bg-card p-4">
+	<div className="rounded-2xl bg-soft p-4 dark:bg-card">
 		<p className="text-sm text-muted-foreground">{label}</p>
 		<p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">
 			{numberFormat.format(value)}
