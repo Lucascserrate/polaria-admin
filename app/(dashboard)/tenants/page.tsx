@@ -10,6 +10,7 @@ import { useSession } from '@/components/session-context';
 import { panelUrl } from '@/constants/env';
 import { CreateTenantDialog } from '@/modules/tenants/CreateTenantDialog';
 import DeleteTenantDialog from '@/modules/tenants/DeleteTenantDialog';
+import TenantDrawer from '@/modules/tenants/TenantDrawer';
 import { TenantTable } from '@/modules/tenants/TenantTable';
 import { tenantRoute } from '@/modules/tenants/routes';
 import { tenantsService } from '@/services/tenants.service';
@@ -32,6 +33,9 @@ export default function TenantManagementPage() {
 	const [deleting, setDeleting] = useState<Tenant | null>(null);
 	const [deletePending, setDeletePending] = useState(false);
 	const [deleteError, setDeleteError] = useState<string | null>(null);
+	// Separado de `detailOpen` para que el contenido siga ahí mientras el drawer sale.
+	const [detail, setDetail] = useState<TenantListItem | null>(null);
+	const [detailOpen, setDetailOpen] = useState(false);
 
 	useEffect(() => {
 		tenantsService
@@ -86,6 +90,7 @@ export default function TenantManagementPage() {
 			await tenantsService.delete(tenant.id);
 			setTenants((current) => current.filter((item) => item.id !== tenant.id));
 			setDeleting(null);
+			setDetailOpen(false);
 		} catch (error) {
 			// En el diálogo, que sigue abierto: antes sólo iba a la consola y
 			// apretar "Eliminar" parecía no hacer nada.
@@ -124,7 +129,7 @@ export default function TenantManagementPage() {
 					<div>
 						<CardTitle>Negocios</CardTitle>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Click para abrir la ficha. Click derecho para editar
+							Click para ver el detalle. Click derecho para editar
 							{canDelete && ' o eliminar'}.
 						</p>
 					</div>
@@ -139,12 +144,25 @@ export default function TenantManagementPage() {
 					<TenantTable
 						tenants={tenants}
 						onAddClick={() => setCreateOpen(true)}
-						onOpen={(tenant) => router.push(tenantRoute(tenant.id))}
+						onOpen={(tenant) => {
+							setDetail(tenant);
+							setDetailOpen(true);
+						}}
+						onEdit={(tenant) => router.push(tenantRoute(tenant.id))}
 						onEnter={(tenant) => void handleEnter(tenant)}
 						onDelete={canDelete ? setDeleting : undefined}
 					/>
 				</CardContent>
 			</Card>
+
+			<TenantDrawer
+				tenant={detail}
+				open={detailOpen}
+				onOpenChange={setDetailOpen}
+				onEdit={(tenant) => router.push(tenantRoute(tenant.id))}
+				onEnter={(tenant) => void handleEnter(tenant)}
+				onDelete={canDelete ? setDeleting : undefined}
+			/>
 
 			<CreateTenantDialog
 				// Remonta el diálogo en cada apertura: los campos se inicializan una

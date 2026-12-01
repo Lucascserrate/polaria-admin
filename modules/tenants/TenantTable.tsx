@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle, LogIn, Pencil, Plus, Trash2 } from 'lucide-react';
+import { LogIn, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/status-pill';
 import {
@@ -32,10 +32,13 @@ import { subscriptionLabel, subscriptionState } from './subscription-state';
 
 interface TenantTableProps {
 	tenants: TenantListItem[];
-	onOpen: (tenant: Tenant) => void;
-	onEnter: (tenant: Tenant) => void;
+	/** Abre el drawer con todo el negocio. */
+	onOpen: (tenant: TenantListItem) => void;
+	/** Va a la ficha, donde se edita. */
+	onEdit: (tenant: TenantListItem) => void;
+	onEnter: (tenant: TenantListItem) => void;
 	/** Sin él no se ofrece eliminar: es sólo para `SUPER_ADMIN`. */
-	onDelete?: (tenant: Tenant) => void;
+	onDelete?: (tenant: TenantListItem) => void;
 	onAddClick: () => void;
 }
 
@@ -68,7 +71,9 @@ const SubscriptionCell = ({
 /**
  * El listado de negocios.
  *
- * La fila entera abre la ficha; editar y eliminar viven en el menú del click
+ * La fila entera abre el drawer con todo el negocio, así la tabla muestra sólo
+ * lo que sirve para encontrarlo (el WhatsApp, por ejemplo, está ahí). Editar y
+ * eliminar viven en el menú del click
  * derecho, como en Clientes. Es el gesto que el sistema operativo ya reservó
  * para "las acciones de esto", así que no hay que enseñarlo, y deja la fila
  * libre para su único trabajo: abrir. Una columna de botones competiría con ese
@@ -77,6 +82,7 @@ const SubscriptionCell = ({
 export function TenantTable({
 	tenants,
 	onOpen,
+	onEdit,
 	onEnter,
 	onDelete,
 	onAddClick,
@@ -86,14 +92,17 @@ export function TenantTable({
 	 * todavía dispara el click: sin esto la ficha se abriría por debajo del menú
 	 * que se acaba de abrir. El `data-state` lo pone el propio trigger.
 	 */
-	const open = (event: React.MouseEvent<HTMLElement>, tenant: Tenant) => {
+	const open = (
+		event: React.MouseEvent<HTMLElement>,
+		tenant: TenantListItem,
+	) => {
 		if (event.currentTarget.dataset.state === 'open') return;
 		onOpen(tenant);
 	};
 
-	const actions = (tenant: Tenant) => (
+	const actions = (tenant: TenantListItem) => (
 		<ContextMenuContent>
-			<ContextMenuItem onSelect={() => onOpen(tenant)}>
+			<ContextMenuItem onSelect={() => onEdit(tenant)}>
 				<Pencil />
 				Editar
 			</ContextMenuItem>
@@ -143,7 +152,6 @@ export function TenantTable({
 							<TableHead>Dueño</TableHead>
 							<TableHead>Tipo de negocio</TableHead>
 							<TableHead>Correo principal</TableHead>
-							<TableHead>WhatsApp</TableHead>
 							<TableHead>Estado</TableHead>
 							<TableHead>Suscripción</TableHead>
 							<TableHead className="text-right">Reservas</TableHead>
@@ -156,7 +164,7 @@ export function TenantTable({
 									<TableRow
 										tabIndex={0}
 										role="button"
-										aria-label={`Abrir la ficha de ${tenantDisplayName(tenant)}`}
+										aria-label={`Ver el detalle de ${tenantDisplayName(tenant)}`}
 										className="cursor-pointer data-[state=open]:bg-muted/50"
 										onClick={(event) => open(event, tenant)}
 										onKeyDown={(event) => {
@@ -189,9 +197,6 @@ export function TenantTable({
 											) ?? 'Sin definir'}
 										</TableCell>
 										<TableCell>{tenant.email || 'Sin correo'}</TableCell>
-										<TableCell>
-											<WhatsappCell tenant={tenant} />
-										</TableCell>
 										<TableCell>
 											<TenantStatusPill tenant={tenant} />
 										</TableCell>
@@ -253,12 +258,6 @@ export function TenantTable({
 										</span>
 									</span>
 									<span className="flex items-center justify-between gap-3">
-										<span className="text-muted-foreground">WhatsApp</span>
-										<span className="text-right font-medium break-all">
-											<WhatsappCell tenant={tenant} />
-										</span>
-									</span>
-									<span className="flex items-center justify-between gap-3">
 										<span className="text-muted-foreground">Suscripción</span>
 										<span className="text-right">
 											<SubscriptionCell subscription={tenant.subscription} />
@@ -287,20 +286,3 @@ export function TenantTable({
 		</div>
 	);
 }
-
-/**
- * El número, o el aviso de que el negocio todavía no conectó.
- *
- * Sin número no hay nada que Polaria pueda hacer por ese negocio: no recibe
- * mensajes ni puede enviarlos. Decirlo en el listado es lo que permite a soporte
- * distinguir de un vistazo un alta a medio terminar de un negocio operando.
- */
-const WhatsappCell: React.FC<{ tenant: Tenant }> = ({ tenant }) =>
-	tenant.whatsappPhoneNumber ? (
-		<span className="tabular-nums">{tenant.whatsappPhoneNumber}</span>
-	) : (
-		<span className="inline-flex items-center gap-1 text-warning">
-			<AlertCircle className="size-3 shrink-0" />
-			Sin conectar
-		</span>
-	);
