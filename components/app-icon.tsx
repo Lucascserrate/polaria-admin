@@ -1,7 +1,11 @@
 import { NORTH_STAR_PATH } from '@/components/logo';
 
-/** Los mismos colores que el icono del panel: estrella blanca sobre negro. */
-export const APP_ICON = { background: '#111111', glyph: '#ffffff' };
+/**
+ * Estrella blanca sobre lila: el único icono de Polaria con fondo de color, para
+ * distinguir el admin de un vistazo (panel: blanca sobre negro; business: lila
+ * sobre negro; explore: negra sobre blanco). Es el lila de los anillos del panel.
+ */
+export const APP_ICON = { background: '#4f52c8', glyph: '#ffffff' };
 
 export const AppIcon = ({
 	glyph,
