@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useSession } from '@/components/session-context';
 import { panelUrl } from '@/constants/env';
 import { CreateTenantDialog } from '@/modules/tenants/CreateTenantDialog';
@@ -115,45 +114,35 @@ export default function TenantManagementPage() {
 	}
 
 	return (
-		<div className="mx-auto max-w-7xl space-y-6 px-6 py-6">
-			<div className="space-y-1">
-				<h1 className="text-3xl font-bold tracking-tight">Negocios</h1>
-				<p className="max-w-2xl text-muted-foreground">
-					Todos los negocios de Polaria: su ficha, su suscripción y su conexión
-					con WhatsApp.
-				</p>
+		<div className="mx-auto max-w-7xl space-y-6 p-4 md:p-8">
+			<div className="flex items-center justify-between gap-4">
+				<h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight sm:text-3xl">
+					Negocios
+					<span className="rounded-full bg-raised px-2.5 py-0.5 text-sm font-bold text-muted-foreground tabular-nums">
+						{tenants.length}
+					</span>
+				</h1>
+
+				<Button
+					onClick={() => setCreateOpen(true)}
+					className="h-11 gap-2 rounded-full px-5 font-bold"
+				>
+					<Plus className="size-4" />
+					Crear negocio
+				</Button>
 			</div>
 
-			<Card>
-				<CardHeader className="flex flex-row items-center justify-between">
-					<div>
-						<CardTitle>Negocios</CardTitle>
-						<p className="mt-1 text-sm text-muted-foreground">
-							Click para ver el detalle. Click derecho para editar
-							{canDelete && ' o eliminar'}.
-						</p>
-					</div>
-
-					<Button onClick={() => setCreateOpen(true)} className="gap-2">
-						<Plus className="h-4 w-4" />
-						Crear negocio
-					</Button>
-				</CardHeader>
-
-				<CardContent className="p-6">
-					<TenantTable
-						tenants={tenants}
-						onAddClick={() => setCreateOpen(true)}
-						onOpen={(tenant) => {
-							setDetail(tenant);
-							setDetailOpen(true);
-						}}
-						onEdit={(tenant) => router.push(tenantRoute(tenant.id))}
-						onEnter={(tenant) => void handleEnter(tenant)}
-						onDelete={canDelete ? setDeleting : undefined}
-					/>
-				</CardContent>
-			</Card>
+			<TenantTable
+				tenants={tenants}
+				onAddClick={() => setCreateOpen(true)}
+				onOpen={(tenant) => {
+					setDetail(tenant);
+					setDetailOpen(true);
+				}}
+				onEdit={(tenant) => router.push(tenantRoute(tenant.id))}
+				onEnter={(tenant) => void handleEnter(tenant)}
+				onDelete={canDelete ? setDeleting : undefined}
+			/>
 
 			<TenantDrawer
 				tenant={detail}

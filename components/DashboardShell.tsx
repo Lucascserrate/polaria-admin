@@ -15,6 +15,12 @@ import { cn } from '@/lib/utils';
 import { ADMIN_ROLE_LABELS } from '@/modules/admins/roles';
 import { getSession, logout, type Session } from '@/services/session.service';
 
+/**
+ * Las pantallas que ya tienen el diseño en tarjetas del panel: piso gris,
+ * tarjetas blancas sin borde y Manrope. El menú queda blanco, como en el panel.
+ */
+const CARDS = /^\/tenants$/;
+
 type State =
 	| { kind: 'loading' }
 	| { kind: 'ready'; session: Session }
@@ -140,7 +146,12 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 			</aside>
 
 			{/* En el teléfono la barra flota sobre el contenido: el final queda libre. */}
-			<main className="min-w-0 flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+			<main
+				className={cn(
+					'min-w-0 flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0',
+					CARDS.test(pathname) && 'bg-floor font-manrope',
+				)}
+			>
 				<SessionContext.Provider value={session}>
 					{children}
 				</SessionContext.Provider>

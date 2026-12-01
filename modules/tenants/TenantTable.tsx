@@ -10,14 +10,6 @@ import {
 	ContextMenuSeparator,
 	ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '@/components/ui/table';
 import { formatDay } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { businessTypeLabel } from './business-types';
@@ -130,12 +122,12 @@ export function TenantTable({
 
 	if (tenants.length === 0) {
 		return (
-			<div className="text-center py-12">
-				<p className="text-muted-foreground mb-4">
+			<div className="rounded-2xl bg-raised py-12 text-center">
+				<p className="mb-4 text-muted-foreground">
 					No hay negocios registrados todavía
 				</p>
-				<Button onClick={onAddClick}>
-					<Plus className="w-4 h-4 mr-2" />
+				<Button onClick={onAddClick} className="gap-2 rounded-full font-bold">
+					<Plus className="size-4" />
 					Crear negocio
 				</Button>
 			</div>
@@ -143,146 +135,134 @@ export function TenantTable({
 	}
 
 	return (
-		<div className="space-y-4">
-			<div className="hidden overflow-hidden rounded-lg border border-border md:block">
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead>Nombre del negocio</TableHead>
-							<TableHead>Dueño</TableHead>
-							<TableHead>Tipo de negocio</TableHead>
-							<TableHead>Correo principal</TableHead>
-							<TableHead>Estado</TableHead>
-							<TableHead>Suscripción</TableHead>
-							<TableHead className="text-right">Reservas</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{tenants.map((tenant) => (
-							<ContextMenu key={tenant.id}>
-								<ContextMenuTrigger asChild>
-									<TableRow
-										tabIndex={0}
-										role="button"
-										aria-label={`Ver el detalle de ${tenantDisplayName(tenant)}`}
-										className="cursor-pointer data-[state=open]:bg-muted/50"
-										onClick={(event) => open(event, tenant)}
-										onKeyDown={(event) => {
-											if (event.key === 'Enter' || event.key === ' ') {
-												event.preventDefault();
-												onOpen(tenant);
-											}
-										}}
-									>
-										<TableCell>
+		<>
+			{/*
+			 * Escritorio. Cada negocio es una tarjeta: las filas se separan con aire y
+			 * el encabezado queda sobre el piso gris, como en Equipo del panel.
+			 */}
+			<table className="hidden w-full border-separate border-spacing-y-2 text-sm md:table">
+				<thead className="text-left text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+					<tr>
+						<th className="px-5 pb-1 font-bold">Negocio</th>
+						<th className="px-5 pb-1 font-bold">Dueño</th>
+						<th className="hidden px-5 pb-1 font-bold xl:table-cell">Correo</th>
+						<th className="px-5 pb-1 font-bold">Estado</th>
+						<th className="px-5 pb-1 font-bold">Suscripción</th>
+						<th className="px-5 pb-1 text-right font-bold">Reservas</th>
+					</tr>
+				</thead>
+				<tbody>
+					{tenants.map((tenant) => (
+						<ContextMenu key={tenant.id}>
+							<ContextMenuTrigger asChild>
+								<tr
+									tabIndex={0}
+									role="button"
+									aria-label={`Ver el detalle de ${tenantDisplayName(tenant)}`}
+									className="cursor-pointer align-middle outline-none [&>td]:bg-raised [&>td]:transition-colors [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl hover:[&>td]:bg-raised/70 focus-visible:[&>td]:bg-raised/70 data-[state=open]:[&>td]:bg-raised/70"
+									onClick={(event) => open(event, tenant)}
+									onKeyDown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											onOpen(tenant);
+										}
+									}}
+								>
+									<td className="px-5 py-4">
+										<span
+											className={cn(
+												'block font-bold',
+												!tenant.name.trim() && 'text-muted-foreground',
+											)}
+										>
+											{tenantDisplayName(tenant)}
+										</span>
+										<span className="block text-xs text-muted-foreground">
+											{businessTypeLabel(
+												tenant.businessType,
+												tenant.businessTypeOther,
+											) ?? 'Sin rubro'}{' '}
+											· Alta {formatDay(tenant.createdAt)}
+										</span>
+									</td>
+									<td className="max-w-48 px-5 py-4">
+										<OwnerContact owner={tenant.owner} insideClickable />
+									</td>
+									<td className="hidden px-5 py-4 xl:table-cell">
+										{tenant.email || (
+											<span className="text-muted-foreground">Sin correo</span>
+										)}
+									</td>
+									<td className="px-5 py-4">
+										<TenantStatusPill tenant={tenant} />
+									</td>
+									<td className="px-5 py-4">
+										<SubscriptionCell subscription={tenant.subscription} />
+									</td>
+									<td className="px-5 py-4 text-right text-base font-bold tabular-nums">
+										{tenant.appointmentsCount}
+									</td>
+								</tr>
+							</ContextMenuTrigger>
+
+							{actions(tenant)}
+						</ContextMenu>
+					))}
+				</tbody>
+			</table>
+
+			{/* Móvil: sólo lo que sirve para encontrarlo; el resto, en el drawer. */}
+			<ul className="space-y-2 md:hidden">
+				{tenants.map((tenant) => (
+					<li key={tenant.id}>
+						<ContextMenu>
+							<ContextMenuTrigger asChild>
+								<button
+									type="button"
+									onClick={(event) => open(event, tenant)}
+									className="block w-full rounded-2xl bg-raised p-4 text-left transition-colors hover:bg-raised/70 data-[state=open]:bg-raised/70"
+								>
+									<span className="flex items-start justify-between gap-3">
+										<span className="min-w-0">
 											<span
 												className={cn(
-													'block font-medium',
+													'block truncate font-bold',
 													!tenant.name.trim() && 'text-muted-foreground',
 												)}
 											>
 												{tenantDisplayName(tenant)}
 											</span>
-											<span className="block text-xs text-muted-foreground">
-												Alta: {formatDay(tenant.createdAt)}
+											<span className="block text-sm text-muted-foreground">
+												{businessTypeLabel(
+													tenant.businessType,
+													tenant.businessTypeOther,
+												) ?? 'Sin rubro'}
 											</span>
-										</TableCell>
-										<TableCell className="max-w-48">
-											<OwnerContact owner={tenant.owner} insideClickable />
-										</TableCell>
-										<TableCell>
-											{businessTypeLabel(
-												tenant.businessType,
-												tenant.businessTypeOther,
-											) ?? 'Sin definir'}
-										</TableCell>
-										<TableCell>{tenant.email || 'Sin correo'}</TableCell>
-										<TableCell>
-											<TenantStatusPill tenant={tenant} />
-										</TableCell>
-										<TableCell>
-											<SubscriptionCell subscription={tenant.subscription} />
-										</TableCell>
-										<TableCell className="text-right tabular-nums">
-											{tenant.appointmentsCount}
-										</TableCell>
-									</TableRow>
-								</ContextMenuTrigger>
+										</span>
+										<TenantStatusPill tenant={tenant} />
+									</span>
 
-								{actions(tenant)}
-							</ContextMenu>
-						))}
-					</TableBody>
-				</Table>
-			</div>
+									<span className="mt-3 flex items-end justify-between gap-3 text-sm">
+										<span className="min-w-0">
+											<span className="block truncate font-medium">
+												{tenant.owner?.name ?? 'Sin perfil del dueño'}
+											</span>
+											{tenant.owner?.phone && (
+												<span className="block text-xs text-muted-foreground tabular-nums">
+													{tenant.owner.phone}
+												</span>
+											)}
+										</span>
+										<SubscriptionCell subscription={tenant.subscription} />
+									</span>
+								</button>
+							</ContextMenuTrigger>
 
-			<div className="space-y-3 md:hidden">
-				{tenants.map((tenant) => (
-					<ContextMenu key={tenant.id}>
-						<ContextMenuTrigger asChild>
-							<button
-								type="button"
-								onClick={(event) => open(event, tenant)}
-								className="w-full rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-muted/40 data-[state=open]:bg-muted/40"
-							>
-								<span className="flex items-start justify-between gap-3">
-									<span className="space-y-1">
-										<span className="block font-semibold leading-tight">
-											{tenantDisplayName(tenant)}
-										</span>
-										<span className="block text-sm text-muted-foreground">
-											{businessTypeLabel(
-												tenant.businessType,
-												tenant.businessTypeOther,
-											) ?? 'Sin definir'}
-										</span>
-									</span>
-									<TenantStatusPill tenant={tenant} />
-								</span>
-
-								<span className="mt-4 block space-y-2 text-sm">
-									<span className="flex items-center justify-between gap-3">
-										<span className="text-muted-foreground">Dueño</span>
-										<span className="text-right font-medium break-all">
-											{tenant.owner
-												? [tenant.owner.name, tenant.owner.phone]
-														.filter(Boolean)
-														.join(' · ')
-												: 'Sin perfil'}
-										</span>
-									</span>
-									<span className="flex items-center justify-between gap-3">
-										<span className="text-muted-foreground">Correo</span>
-										<span className="text-right font-medium break-all">
-											{tenant.email || 'Sin correo'}
-										</span>
-									</span>
-									<span className="flex items-center justify-between gap-3">
-										<span className="text-muted-foreground">Suscripción</span>
-										<span className="text-right">
-											<SubscriptionCell subscription={tenant.subscription} />
-										</span>
-									</span>
-									<span className="flex items-center justify-between gap-3">
-										<span className="text-muted-foreground">Reservas</span>
-										<span className="text-right font-medium tabular-nums">
-											{tenant.appointmentsCount}
-										</span>
-									</span>
-									<span className="flex items-center justify-between gap-3">
-										<span className="text-muted-foreground">Alta</span>
-										<span className="text-right font-medium">
-											{formatDay(tenant.createdAt)}
-										</span>
-									</span>
-								</span>
-							</button>
-						</ContextMenuTrigger>
-
-						{actions(tenant)}
-					</ContextMenu>
+							{actions(tenant)}
+						</ContextMenu>
+					</li>
 				))}
-			</div>
-		</div>
+			</ul>
+		</>
 	);
 }

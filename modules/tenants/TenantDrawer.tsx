@@ -40,7 +40,7 @@ interface Props {
  */
 const TenantDrawer = ({ tenant, open, onOpenChange, ...actions }: Props) => (
 	<Sheet open={open} onOpenChange={onOpenChange}>
-		<SheetContent>
+		<SheetContent className="bg-floor font-manrope">
 			{tenant && <TenantDetail tenant={tenant} {...actions} />}
 		</SheetContent>
 	</Sheet>
@@ -77,11 +77,18 @@ const TenantDetail = ({
 			</SheetHeader>
 
 			<div className="flex flex-wrap gap-2 px-6 pb-6">
-				<Button size="sm" onClick={() => onEdit(tenant)}>
+				<Button
+					className="rounded-full font-bold"
+					onClick={() => onEdit(tenant)}
+				>
 					<Pencil />
 					Abrir ficha
 				</Button>
-				<Button size="sm" variant="outline" onClick={() => onEnter(tenant)}>
+				<Button
+					variant="secondary"
+					className="rounded-full bg-raised font-bold hover:bg-raised/70"
+					onClick={() => onEnter(tenant)}
+				>
 					<LogIn />
 					Entrar al negocio
 				</Button>
@@ -219,12 +226,10 @@ const Section = ({
 	children: React.ReactNode;
 }) => (
 	<section className="space-y-2">
-		<h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+		<h3 className="px-1 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
 			{title}
 		</h3>
-		<dl className="space-y-1.5 rounded-lg border border-border p-3">
-			{children}
-		</dl>
+		<dl className="space-y-2 rounded-2xl bg-raised p-4">{children}</dl>
 	</section>
 );
 
