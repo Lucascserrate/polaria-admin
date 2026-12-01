@@ -129,8 +129,11 @@
 
 .dark {
 	color-scheme: dark;
-	/* En oscuro cada plano es un escalón más claro que el de abajo. */
-	--floor: #151518;
+	/*
+	 * En oscuro cada plano es un escalón más claro que el de abajo. A diferencia
+	 * del panel, el piso es el mismo negro del fondo y del menú.
+	 */
+	--floor: var(--background);
 	--raised: #1f1f24;
 	--soft: #28282e;
 	--background: oklch(0.145 0 0);
