@@ -1,50 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import axios from 'axios';
-import {
-	Building2,
-	CalendarDays,
-	LayoutDashboard,
-	LogOut,
-	ShieldCheck,
-	Users,
-	type LucideIcon,
-} from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import BottomNav from '@/components/BottomNav';
 import { Logo } from '@/components/logo';
+import { isNavActive, navItemsFor } from '@/components/nav-items';
 import { SessionContext } from '@/components/session-context';
 import { cn } from '@/lib/utils';
-import { ADMIN_ROLE_LABELS, ADMINS_ROUTE } from '@/modules/admins/roles';
-import { TENANTS_BASE_ROUTE } from '@/modules/tenants/routes';
-import {
-	getSession,
-	logout,
-	type AdminRole,
-	type Session,
-} from '@/services/session.service';
-
-/** `roles` esconde la entrada; la que manda es la API, que responde 403. */
-const NAV: Array<{
-	href: string;
-	label: string;
-	icon: LucideIcon;
-	roles?: AdminRole[];
-}> = [
-	{ href: '/overview', label: 'Overview', icon: LayoutDashboard },
-	{ href: TENANTS_BASE_ROUTE, label: 'Negocios', icon: Building2 },
-	{ href: '/users', label: 'Usuarios', icon: Users },
-	{ href: '/appointments', label: 'Reservas', icon: CalendarDays },
-	{
-		href: ADMINS_ROUTE,
-		label: 'Administradores',
-		icon: ShieldCheck,
-		roles: ['SUPER_ADMIN'],
-	},
-];
+import { ADMIN_ROLE_LABELS } from '@/modules/admins/roles';
+import { getSession, logout, type Session } from '@/services/session.service';
 
 type State =
 	| { kind: 'loading' }
@@ -60,7 +29,6 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 	const router = useRouter();
 	const [state, setState] = useState<State>({ kind: 'loading' });
 	const [leaving, setLeaving] = useState(false);
-	const navRef = useRef<HTMLElement>(null);
 
 	useEffect(() => {
 		getSession()
@@ -80,13 +48,6 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 				});
 			});
 	}, []);
-
-	// En mobile el tab activo puede haber quedado fuera de la tira.
-	useEffect(() => {
-		navRef.current
-			?.querySelector('[aria-current="page"]')
-			?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-	}, [pathname, state.kind]);
 
 	const leave = async () => {
 		setLeaving(true);
@@ -134,26 +95,19 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 
 	return (
 		<div className="flex min-h-full flex-col lg:flex-row">
-			<aside className="flex shrink-0 flex-col border-b border-border lg:w-60 lg:border-r lg:border-b-0">
-				<div className="flex items-center justify-between gap-4 px-4 pt-3 lg:px-3 lg:pt-5">
+			<aside className="flex shrink-0 flex-col lg:w-60 lg:border-r lg:border-border">
+				<div className="flex items-center justify-between gap-4 px-4 pt-4 lg:px-3 lg:pt-5">
 					<Link href="/" className="flex items-center gap-2 px-2">
 						<Logo className="text-[15px]" />
 						<span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
 							Admin
 						</span>
 					</Link>
-
-					<div className="lg:hidden">{logoutButton}</div>
 				</div>
 
-				<nav
-					ref={navRef}
-					className="flex gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] lg:mt-6 lg:flex-col lg:overflow-visible lg:px-3 lg:pt-0 lg:pb-5 [&::-webkit-scrollbar]:hidden"
-				>
-					{NAV.filter(
-						({ roles }) => !roles || roles.includes(session.role),
-					).map(({ href, label, icon: Icon }) => {
-						const active = pathname.startsWith(href);
+				<nav className="mt-6 hidden flex-col gap-1 px-3 pb-5 lg:flex">
+					{navItemsFor(session.role).map(({ href, label, icon: Icon }) => {
+						const active = isNavActive(pathname, href);
 
 						return (
 							<Link
@@ -185,11 +139,18 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 				</div>
 			</aside>
 
-			<main className="min-w-0 flex-1">
+			{/* En el teléfono la barra flota sobre el contenido: el final queda libre. */}
+			<main className="min-w-0 flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
 				<SessionContext.Provider value={session}>
 					{children}
 				</SessionContext.Provider>
 			</main>
+
+			<BottomNav
+				session={session}
+				leaving={leaving}
+				onLogout={() => void leave()}
+			/>
 		</div>
 	);
 };
