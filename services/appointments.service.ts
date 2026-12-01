@@ -8,7 +8,7 @@ export interface AdminAppointment {
 	id: string;
 	startTime: string;
 	endTime: string;
-	status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+	status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'no_show';
 	channel: AppointmentChannel | null;
 	createdAt: string;
 	tenant: { id: string; name: string | null; timezone: string | null };

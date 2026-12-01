@@ -1,3 +1,4 @@
+import type { StatusTone } from '@/components/status-pill';
 import type { TenantSubscription } from '@/types/tenant.types';
 
 /**
@@ -13,20 +14,20 @@ import type { TenantSubscription } from '@/types/tenant.types';
  */
 export const SUBSCRIPTION_STATES: Record<
 	string,
-	{ label: string; tone: string }
+	{ label: string; tone: StatusTone }
 > = {
-	NOT_STARTED: { label: 'Sin iniciar', tone: 'text-muted-foreground' },
-	TRIAL_ACTIVE: { label: 'Prueba en curso', tone: 'text-success' },
-	TRIAL_EXPIRED: { label: 'Prueba vencida', tone: 'text-warning' },
-	ACTIVE: { label: 'Suscripción paga', tone: 'text-success' },
-	EXPIRED: { label: 'Suscripción vencida', tone: 'text-destructive' },
-	CANCELED: { label: 'Cancelada', tone: 'text-destructive' },
+	NOT_STARTED: { label: 'Sin iniciar', tone: 'neutral' },
+	TRIAL_ACTIVE: { label: 'Prueba en curso', tone: 'sky' },
+	TRIAL_EXPIRED: { label: 'Prueba vencida', tone: 'amber' },
+	ACTIVE: { label: 'Suscripción paga', tone: 'emerald' },
+	EXPIRED: { label: 'Suscripción vencida', tone: 'red' },
+	CANCELED: { label: 'Cancelada', tone: 'red' },
 };
 
 export const subscriptionState = (state: string) =>
 	SUBSCRIPTION_STATES[state] ?? {
 		label: state,
-		tone: 'text-muted-foreground',
+		tone: 'neutral' as const,
 	};
 
 /** Lo que hace falta para saber cuánto le queda a un negocio. */

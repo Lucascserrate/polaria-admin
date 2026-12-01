@@ -12,11 +12,11 @@ import {
 import type { AdminAppointment } from '@/services/appointments.service';
 import AppointmentDrawer from './AppointmentDrawer';
 import { when } from './format';
-import { ChannelTag } from './labels';
+import { ChannelTag, StatusBadge } from './labels';
 
 /**
  * La lista muestra lo que sirve para encontrar una reserva: cuándo, dónde,
- * quién y por dónde entró. El resto está en el detalle, que se abre con un
+ * quién, por dónde entró y en qué quedó. El resto está en el detalle, que se abre con un
  * click en la fila.
  */
 const AppointmentList = ({
@@ -43,6 +43,7 @@ const AppointmentList = ({
 							<TableHead>Negocio</TableHead>
 							<TableHead>Cliente</TableHead>
 							<TableHead>Canal</TableHead>
+							<TableHead>Estado</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -65,6 +66,9 @@ const AppointmentList = ({
 								<TableCell>{appointment.client.name ?? '—'}</TableCell>
 								<TableCell>
 									<ChannelTag channel={appointment.channel ?? 'unknown'} />
+								</TableCell>
+								<TableCell>
+									<StatusBadge status={appointment.status} />
 								</TableCell>
 							</TableRow>
 						))}
@@ -89,7 +93,10 @@ const AppointmentList = ({
 								</div>
 								<ChannelTag channel={appointment.channel ?? 'unknown'} />
 							</div>
-							<p className="mt-2 truncate">{appointment.client.name ?? '—'}</p>
+							<div className="mt-2 flex items-center justify-between gap-3">
+								<p className="truncate">{appointment.client.name ?? '—'}</p>
+								<StatusBadge status={appointment.status} />
+							</div>
 						</button>
 					</li>
 				))}

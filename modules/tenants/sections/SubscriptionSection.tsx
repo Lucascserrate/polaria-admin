@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { CalendarPlus, Check, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { StatusPill } from '@/components/status-pill';
 import { formatDay } from '@/lib/date';
-import { cn } from '@/lib/utils';
 import type { SubscriptionSummary } from '@/types/tenant.types';
 import { subscriptionState, timeLeft } from '../subscription-state';
 import SectionHeader from '../SectionHeader';
@@ -120,8 +120,8 @@ const SubscriptionSection: React.FC<Props> = ({
 				description="Hasta cuándo tiene Polaria este negocio, lo haya pagado o no."
 			/>
 
-			<div className="space-y-1 rounded-lg border border-border px-4 py-3">
-				<p className={cn('text-sm font-medium', state.tone)}>{state.label}</p>
+			<div className="space-y-2 rounded-lg border border-border px-4 py-3">
+				<StatusPill tone={state.tone}>{state.label}</StatusPill>
 
 				<p className="text-sm text-muted-foreground">
 					{until(subscription)}

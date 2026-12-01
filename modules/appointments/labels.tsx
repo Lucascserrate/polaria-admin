@@ -5,7 +5,7 @@ import {
 	Store,
 	type LucideIcon,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { StatusPill, type StatusTone } from '@/components/status-pill';
 import type {
 	AdminAppointment,
 	ChannelFilter,
@@ -21,11 +21,16 @@ export const CHANNELS: Record<
 	unknown: { label: 'Sin dato', icon: CircleHelp },
 };
 
-export const STATUS_LABELS: Record<AdminAppointment['status'], string> = {
-	pending: 'Pendiente',
-	confirmed: 'Confirmada',
-	cancelled: 'Cancelada',
-	completed: 'Completada',
+/** Los colores son los del panel para el mismo estado. */
+export const STATUSES: Record<
+	AdminAppointment['status'],
+	{ label: string; tone: StatusTone }
+> = {
+	pending: { label: 'Pendiente', tone: 'blue' },
+	confirmed: { label: 'Confirmada', tone: 'sky' },
+	completed: { label: 'Completada', tone: 'emerald' },
+	cancelled: { label: 'Cancelada', tone: 'red' },
+	no_show: { label: 'No asistió', tone: 'amber' },
 };
 
 /** Icono y palabra, nunca sólo color: el canal tiene que leerse igual en gris. */
@@ -44,8 +49,11 @@ export const StatusBadge = ({
 	status,
 }: {
 	status: AdminAppointment['status'];
-}) => (
-	<Badge variant={status === 'cancelled' ? 'secondary' : 'outline'}>
-		{STATUS_LABELS[status] ?? status}
-	</Badge>
-);
+}) => {
+	const { label, tone } = STATUSES[status] ?? {
+		label: status,
+		tone: 'neutral',
+	};
+
+	return <StatusPill tone={tone}>{label}</StatusPill>;
+};

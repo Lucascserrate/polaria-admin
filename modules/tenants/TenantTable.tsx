@@ -2,7 +2,7 @@
 
 import { AlertCircle, LogIn, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { StatusPill } from '@/components/status-pill';
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -39,10 +39,12 @@ interface TenantTableProps {
 	onAddClick: () => void;
 }
 
-const statusLabel: Record<string, string> = {
-	active: 'Activo',
-	inactive: 'Deshabilitado',
-};
+const TenantStatusPill = ({ tenant }: { tenant: Tenant }) =>
+	tenant.status === 'inactive' ? (
+		<StatusPill tone="red">Deshabilitado</StatusPill>
+	) : (
+		<StatusPill tone="emerald">Activo</StatusPill>
+	);
 
 /**
  * Cómo paga el negocio, en el ancho de una etiqueta.
@@ -58,14 +60,9 @@ const SubscriptionCell = ({
 }: {
 	subscription: TenantSubscription;
 }) => (
-	<span
-		className={cn(
-			'text-sm font-medium',
-			subscriptionState(subscription.state).tone,
-		)}
-	>
+	<StatusPill tone={subscriptionState(subscription.state).tone}>
 		{subscriptionLabel(subscription)}
-	</span>
+	</StatusPill>
 );
 
 /**
@@ -196,13 +193,7 @@ export function TenantTable({
 											<WhatsappCell tenant={tenant} />
 										</TableCell>
 										<TableCell>
-											<Badge
-												variant={
-													tenant.status === 'inactive' ? 'secondary' : 'default'
-												}
-											>
-												{statusLabel[tenant.status ?? 'active'] ?? 'Activo'}
-											</Badge>
+											<TenantStatusPill tenant={tenant} />
 										</TableCell>
 										<TableCell>
 											<SubscriptionCell subscription={tenant.subscription} />
@@ -241,13 +232,7 @@ export function TenantTable({
 											) ?? 'Sin definir'}
 										</span>
 									</span>
-									<Badge
-										variant={
-											tenant.status === 'inactive' ? 'secondary' : 'default'
-										}
-									>
-										{statusLabel[tenant.status ?? 'active'] ?? 'Activo'}
-									</Badge>
+									<TenantStatusPill tenant={tenant} />
 								</span>
 
 								<span className="mt-4 block space-y-2 text-sm">
