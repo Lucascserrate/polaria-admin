@@ -16,15 +16,14 @@ export const contentType = 'image/png';
  * Nada de esto vale para la pantalla de inicio del teléfono, que no mira el
  * favicon: ésa es `apple-icon.tsx`.
  *
- * `glyph` no escala parejo a propósito. A 32 píxeles la estrella tiene que ir
- * grande o queda una mancha negra con un punto adentro; de 192 para arriba va
- * suelta, que es el tratamiento de la marca y lo mismo que hace el icono de
- * iOS.
+ * La estrella ocupa casi dos tercios del lado en todos, igual que en el icono
+ * de iOS: más chica, entre las otras apps de la pantalla de inicio se veía como
+ * un punto.
  */
 const SIZES = [
 	{ size: 32, glyph: 22 },
-	{ size: 192, glyph: 58 },
-	{ size: 512, glyph: 154 },
+	{ size: 192, glyph: 120 },
+	{ size: 512, glyph: 320 },
 ];
 
 export function generateImageMetadata() {

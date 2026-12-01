@@ -20,7 +20,7 @@ export default async function LoginPage({
 
 	return (
 		<div className="mx-auto flex h-full max-w-sm flex-col items-center justify-center gap-6 px-6 text-center">
-			<Logo className="text-2xl" />
+			<Logo className="text-[1.75rem]" />
 			<p className="text-muted-foreground">
 				Entrá con tu cuenta de Google de administrador.
 			</p>

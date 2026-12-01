@@ -1,4 +1,7 @@
-export const APP_ICON = { background: '#111111', glyph: '#82b4ff' };
+import { NORTH_STAR_PATH } from '@/components/logo';
+
+/** Los mismos colores que el icono del panel: estrella blanca sobre negro. */
+export const APP_ICON = { background: '#111111', glyph: '#ffffff' };
 
 export const AppIcon = ({
 	glyph,
@@ -20,11 +23,8 @@ export const AppIcon = ({
 			borderRadius: radius,
 		}}
 	>
-		<svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none">
-			<path
-				d="M12 1.5c.62 5.6 4.9 9.88 10.5 10.5-5.6.62-9.88 4.9-10.5 10.5-.62-5.6-4.9-9.88-10.5-10.5C7.1 11.38 11.38 7.1 12 1.5Z"
-				fill={APP_ICON.glyph}
-			/>
+		<svg width={glyph} height={glyph} viewBox="0 0 120 120" fill="none">
+			<path d={NORTH_STAR_PATH} fill={APP_ICON.glyph} />
 		</svg>
 	</div>
 );

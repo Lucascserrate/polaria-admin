@@ -7,6 +7,15 @@
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
+	/*
+	 * Los tres planos del diseño en tarjetas del panel: el piso gris del
+	 * contenido, la tarjeta que se apoya encima y el gris suave de lo que va
+	 * dentro de una tarjeta.
+	 */
+	--color-floor: var(--floor);
+	--color-raised: var(--raised);
+	--color-soft: var(--soft);
+	--font-manrope: var(--font-manrope-src), ui-sans-serif, system-ui, sans-serif;
 	--font-sans: var(--font-sans);
 	--font-mono: var(--font-geist-mono);
 	--color-sidebar-ring: var(--sidebar-ring);
@@ -22,12 +31,17 @@
 	--color-chart-3: var(--chart-3);
 	--color-chart-2: var(--chart-2);
 	--color-chart-1: var(--chart-1);
+	--color-channel-whatsapp: var(--channel-whatsapp);
+	--color-channel-web: var(--channel-web);
 	--color-ring: var(--ring);
 	--color-input: var(--input);
 	--color-border: var(--border);
 	--color-destructive: var(--destructive);
 	--color-success: var(--success);
 	--color-warning: var(--warning);
+	--color-promotion: var(--promotion);
+	--color-lilac: var(--lilac);
+	--color-loyalty: var(--loyalty);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-accent: var(--accent);
 	--color-muted-foreground: var(--muted-foreground);
@@ -50,6 +64,9 @@
 }
 
 :root {
+	--floor: #f1f1f4;
+	--raised: #ffffff;
+	--soft: #f6f6f9;
 	/*
 	 * Lo que el navegador dibuja por su cuenta y no pasa por estas variables: el
 	 * selector nativo de fecha, el menú de un `select`, el autocompletado, el
@@ -85,6 +102,9 @@
 	--success: oklch(0.596 0.145 163.225);
 	/* amber-700: el ámbar se vuelve ilegible sobre blanco antes que los otros. */
 	--warning: oklch(0.555 0.163 48.998);
+	--promotion: oklch(0.541 0.247 293.009);
+	--lilac: oklch(0.541 0.247 293.009);
+	--loyalty: oklch(0.586 0.22 357);
 	--border: oklch(0.922 0 0);
 	--input: oklch(0.922 0 0);
 	--ring: oklch(0.708 0 0);
@@ -93,19 +113,26 @@
 	--chart-3: oklch(0.546 0.245 262.881);
 	--chart-4: oklch(0.488 0.243 264.376);
 	--chart-5: oklch(0.424 0.199 265.638);
+	/* Un color fijo por canal de reserva, el mismo que en el panel. */
+	--channel-whatsapp: #1baf7a;
+	--channel-web: #3b9edb;
 	--radius: 0.625rem;
-	--sidebar: oklch(0.985 0 0);
+	--sidebar: var(--background);
 	--sidebar-foreground: oklch(0.145 0 0);
 	--sidebar-primary: oklch(0.205 0 0);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.97 0 0);
+	--sidebar-primary-foreground: oklch(0.99 0 0);
+	--sidebar-accent: oklch(95.82% 0.00011 271.15);
 	--sidebar-accent-foreground: oklch(0.205 0 0);
-	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
+	--sidebar-border: var(--border);
+	--sidebar-ring: oklch(0.75 0 0);
 }
 
 .dark {
 	color-scheme: dark;
+	/* En oscuro cada plano es un escalón más claro que el de abajo. */
+	--floor: #151518;
+	--raised: #1f1f24;
+	--soft: #28282e;
 	--background: oklch(0.145 0 0);
 	--foreground: oklch(0.985 0 0);
 	--card: oklch(0.205 0 0);
@@ -124,6 +151,9 @@
 	--destructive: oklch(0.704 0.191 22.216);
 	--success: oklch(0.765 0.177 163.223);
 	--warning: oklch(0.828 0.189 84.429);
+	--promotion: oklch(0.702 0.183 293.541);
+	--lilac: oklch(0.702 0.183 293.541);
+	--loyalty: oklch(0.76 0.15 357);
 	--border: oklch(1 0 0 / 10%);
 	--input: oklch(1 0 0 / 15%);
 	--ring: oklch(0.556 0 0);
@@ -132,7 +162,9 @@
 	--chart-3: oklch(0.546 0.245 262.881);
 	--chart-4: oklch(0.488 0.243 264.376);
 	--chart-5: oklch(0.424 0.199 265.638);
-	--sidebar: oklch(0.205 0 0);
+	--channel-whatsapp: #199e70;
+	--channel-web: #3b9edb;
+	--sidebar: var(--background);
 	--sidebar-foreground: oklch(0.985 0 0);
 	--sidebar-primary: oklch(0.488 0.243 264.376);
 	--sidebar-primary-foreground: oklch(0.985 0 0);

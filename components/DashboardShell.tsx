@@ -137,7 +137,7 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
 			<aside className="flex shrink-0 flex-col border-b border-border lg:w-60 lg:border-r lg:border-b-0">
 				<div className="flex items-center justify-between gap-4 px-4 pt-3 lg:px-3 lg:pt-5">
 					<Link href="/" className="flex items-center gap-2 px-2">
-						<Logo className="text-lg" />
+						<Logo className="text-[15px]" />
 						<span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
 							Admin
 						</span>
